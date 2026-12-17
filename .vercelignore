@@ -1,0 +1,16 @@
+# Не отправлять в Vercel то, что не нужно функции в рантайме
+.venv/
+.git/
+.pytest_cache/
+__pycache__/
+**/__pycache__/
+.workbuddy-ai/
+.workbuddy/
+.wbapp_*.genie
+.playwright-mcp/
+docs/
+tests/
+*.docx
+*.md
+data/expim.db
+data/expim.db-*

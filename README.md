@@ -4,14 +4,15 @@
 
 Стек: Python 3.12+ (проверено на 3.13), FastAPI, SQLite (stdlib `sqlite3`, raw SQL), статический фронтенд без сборки (HTML + CSS + ES-модули, графики — инлайновый SVG), pytest. Все деньги — целые копейки (`*_kop`), формат `₽` — только в UI.
 
-- **Работающий прототип онлайн:** <https://wbapp-b7gikwgg6lc9847on1mulv.apps.workbuddy.host/?sharecode=RZYYM2RJRD>
+- **Работающий прототип онлайн (Vercel):** <https://expim-analytics-three.vercel.app>
+- **Резервная онлайн-копия:** <https://wbapp-b7gikwgg6lc9847on1mulv.apps.workbuddy.host/?sharecode=RZYYM2RJRD>
 - **Исходный код:** <https://github.com/CityStas/expim_test>
 
 ### Навигация для проверяющего (формат сдачи)
 
 | Пункт сдачи | Где смотреть |
 |---|---|
-| 1. Работающий прототип | [Онлайн-ссылка](https://wbapp-b7gikwgg6lc9847on1mulv.apps.workbuddy.host/?sharecode=RZYYM2RJRD) · локальный запуск — раздел [«Быстрый старт»](#быстрый-старт-windows-powershell) ниже |
+| 1. Работающий прототип | [Онлайн-ссылка (Vercel)](https://expim-analytics-three.vercel.app) · локальный запуск — раздел [«Быстрый старт»](#быстрый-старт-windows-powershell) ниже |
 | 2. Исходный код | [`app/`](app/) — [`main.py`](app/main.py), [`services/`](app/services/) (FIFO, проводки, отчёты), [`queries/reports.sql`](app/queries/reports.sql), [`static/`](app/static/) · [`tests/`](tests/) · [`data/seed.json`](data/seed.json) · [`run.py`](run.py) |
 | 3. Архитектурная схема и структура БД | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — 4 Mermaid-диаграммы (архитектура, ER, поток данных, интеграция Ozon/WB) · [`app/db/schema.sql`](app/db/schema.sql) — DDL 11 таблиц с комментариями |
 | 4. Ответы на Задание 3 | [`docs/ANSWERS.md`](docs/ANSWERS.md) — 3.1–3.5 + «Ограничения прототипа» |
@@ -26,7 +27,22 @@
 
 ## Быстрый старт (Windows, PowerShell)
 
-Нужен только Python 3.12+ (проверено на 3.13):
+Нужны только [Python 3.12+](https://www.python.org/downloads/) (проверено на 3.13) и [Git](https://git-scm.com/download/win) (или скачайте ZIP — см. ниже).
+
+**1. Получить файлы проекта** — склонировать репозиторий и перейти в папку:
+
+```powershell
+git clone https://github.com/CityStas/expim_test.git
+cd expim_test
+```
+
+Без Git: скачать архив <https://github.com/CityStas/expim_test/archive/refs/heads/main.zip>, распаковать и в PowerShell перейти в распакованную папку:
+
+```powershell
+cd "$HOME\Downloads\expim_test-main"
+```
+
+**2. Установить зависимости и запустить** (из папки проекта, где лежат `requirements.txt` и `app\`):
 
 ```powershell
 python -m venv .venv
@@ -37,11 +53,14 @@ uvicorn app.main:app --reload --port 8000
 
 Открыть в браузере: <http://127.0.0.1:8000/>
 
+Если PowerShell не даёт активировать venv (`выполнение сценариев отключено`), один раз разрешите для текущего пользователя: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` — либо не активируйте venv, а вызывайте интерпретатор напрямую (см. ниже).
+
 При первом запуске приложение само создаёт `data/expim.db`, применяет `app/db/schema.sql` и загружает демо-данные из `data/seed.json` (эталон: 6 900 / 4 000 / 1 290 / 1 610 / 23,33% / 2 800 ₽). Отдельный `python -m app.seed` не обязателен — он нужен для явной идемпотентной загрузки сида из консоли; вернуть демо-данные в UI можно кнопкой «Сбросить демо» (или `POST /api/reset`).
 
 Без активации venv — те же шаги через явный путь к интерпретатору:
 
 ```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 .\.venv\Scripts\python.exe -m pytest -q
 ```
@@ -167,13 +186,13 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/sales `
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
-# 31 passed
+# 32 passed
 ```
 
 - `tests/test_fifo.py` — порядок списания партий, остаток A = 1 × 1 000, откат при нехватке остатка, ретро-поступление пересчитывает слои.
 - `tests/test_reports.py` — эталон итогов, разбивки по товарам и площадкам, фильтр периода 05–06.12, пустой период.
 - `tests/test_api.py` — сквозные сценарии API: добавление продажи → пересчёт сводки и остатков, 409 без изменения состояния, поступление, расход, детализация, фильтры списков, валидация 400 (параметризовано), 404, 403 на сброс при `APP_ENV != dev`.
-- `tests/test_seed.py` — идемпотентность сида, `reset_database`, автосид только на пустой БД и при старте приложения.
+- `tests/test_seed.py` — идемпотентность сида, `reset_database`, автосид только на пустой БД и при старте приложения, путь к БД на Vercel (`/tmp`).
 
 Тесты работают с временной БД через `EXPIM_DB_PATH`, рабочую `data/expim.db` не затрагивают.
 
@@ -188,6 +207,9 @@ PLAN.md                    чек-листы по заданиям и стату
 security.md                чек-лист безопасности под стек проекта
 README.md                  этот файл
 run.py                     запуск с портом из PORT (локально и на хостинге)
+vercel.json                конфиг Vercel: функция FastAPI + файлы сида/схемы/SQL
+.vercelignore              что не отправлять в сборку Vercel
+.python-version            версия Python для Vercel (3.12)
 docs/
   ARCHITECTURE.md          Задание 1: схемы, обоснование, интеграция Ozon/WB
   ANSWERS.md               Задание 3: эксплуатация и развитие
@@ -218,6 +240,24 @@ tests/                     pytest: fifo, reports, api, seed
 - Расходы привязаны к продаже; общие расходы периода не разносятся.
 - `POST /api/reset` доступен только при `APP_ENV=dev` (по умолчанию) — это защита от случайного сброса на стенде.
 - SQLite и один процесс `uvicorn`: достаточно для прототипа и локальной работы, для нескольких одновременных писателей нужна другая СУБД.
+- На Vercel (serverless) файловая система доступна на запись только в `/tmp`, поэтому БД создаётся в `/tmp/expim.db` при холодном старте каждого инстанса: демо-данные и добавленные операции могут сбрасываться между инстансами/холодными стартами. Для постоянного хранения на Vercel нужна внешняя БД (Postgres/Neon/Turso) — в прототипе сознательно не подключалась.
+
+---
+
+## Деплой на Vercel
+
+Проект задеплоен как одна serverless-функция FastAPI (нативный рантайм Vercel, без сборки фронтенда): <https://expim-analytics-three.vercel.app>
+
+- Точка входа определяется автоматически — `app/main.py` с объектом `app = FastAPI(...)`; `app.mount("/", StaticFiles(...))` Vercel отдаёт через CDN.
+- `vercel.json` добавляет в бандл функции файлы, которые читаются в рантайме: `data/seed.json`, `app/db/schema.sql`, `app/queries/reports.sql`, `app/static/**`.
+- `app/db.py::get_db_path()`: при наличии переменной `VERCEL` и отсутствии `EXPIM_DB_PATH` БД открывается в `/tmp/expim.db` (иначе файловая система только для чтения); при старте пустая БД автоматически наполняется сидом.
+- `vercel.json` + `.python-version` (3.12) + `.vercelignore` — в репозитории.
+
+Повторный деплой из папки проекта (нужен [Vercel CLI](https://vercel.com/docs/cli) и токен):
+
+```powershell
+npx vercel deploy --prod --yes --token $env:VERCEL_TOKEN --project expim-analytics --create-if-missing
+```
 
 ---
 

@@ -21,9 +21,14 @@ DEFAULT_DB_PATH = DATA_DIR / "expim.db"
 
 
 def get_db_path() -> Path:
-    """Путь к файлу БД: EXPIM_DB_PATH или data/expim.db."""
+    """Путь к файлу БД: EXPIM_DB_PATH, на Vercel — /tmp/expim.db, иначе data/expim.db."""
     override = os.environ.get("EXPIM_DB_PATH")
-    return Path(override) if override else DEFAULT_DB_PATH
+    if override:
+        return Path(override)
+    if os.environ.get("VERCEL"):
+        # На Vercel файловая система функции доступна на запись только в /tmp.
+        return Path("/tmp/expim.db")
+    return DEFAULT_DB_PATH
 
 
 def connect(db_path: str | Path | None = None) -> sqlite3.Connection:

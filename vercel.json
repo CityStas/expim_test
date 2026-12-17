@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app/main.py": {
+      "includeFiles": "{data/seed.json,app/db/schema.sql,app/queries/reports.sql,app/static/**}"
+    }
+  }
+}

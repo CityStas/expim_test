@@ -28,6 +28,9 @@ Thumbs.db
 .workbuddy/
 .wbapp_*.genie
 
+# Vercel CLI
+.vercel/
+
 # Временные lock-файлы Office
 ~$*
 .~lock.*

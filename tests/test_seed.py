@@ -77,3 +77,17 @@ def test_startup_autoseeds_empty_db(db_path):
     assert summary["revenue_kop"] == 690000
     assert summary["net_profit_kop"] == 161000
     assert summary["stock_value_kop"] == 280000
+
+
+def test_db_path_on_vercel_uses_tmp(monkeypatch):
+    """На Vercel (файловая система только для чтения) БД уходит в /tmp."""
+    from pathlib import Path
+
+    from app.db import get_db_path
+
+    monkeypatch.delenv("EXPIM_DB_PATH", raising=False)
+    monkeypatch.setenv("VERCEL", "1")
+    assert get_db_path() == Path("/tmp/expim.db")
+
+    monkeypatch.setenv("EXPIM_DB_PATH", "/custom/x.db")
+    assert get_db_path() == Path("/custom/x.db")

@@ -177,3 +177,16 @@
 - **Что сделано:** убраны упоминания исходного файла задания из `PLAN.md` (п. 0), `SPEC.md` (введение), `docs/AI_LOG.md` (раздел подготовки); файл исключён из индекса (`git rm --cached`) и добавлен в `.gitignore`; локальная копия на диске оставлена.
 - **История git:** все 7 коммитов переписаны (`git filter-branch --index-filter 'git rm -r --cached --ignore-unmatch "*.docx"' --prune-empty -- --all`), резервные ссылки `refs/original/*` удалены, выполнен `git reflog expire` + `git gc --prune=now`; `git rev-list --objects --all` подтверждает отсутствие файла в истории. Хеши коммитов изменились (`0ecf590`→`915f8ad`, `f2d442e`→`2decb5a`, `d53d2e9`→`2e682a4`, `f8da314`→`b8ea836`, `2d91c89`→`cdf22fa`, `9636104`→`f321055`, `931e09f`→`718fefb`), ссылки в журнале обновлены; выполнен `git push --force origin main`.
 - **Проверка:** файла нет в дереве и истории GitHub (`raw.githubusercontent.com/.../02.%20Тестовое%20задание...docx` → 404), `git ls-files` — 34 файла, рабочее дерево чистое.
+
+## 2026-12-17 — деплой на Vercel и правка инструкции локального запуска
+
+- **Инструменты:** Vercel CLI 69.4.0 через `npx` (токен передавался только через переменную окружения, в файлы/репозиторий не записан); Playwright MCP для проверки живого URL; `curl` для API-смоуков.
+- **Что сделано:**
+  - `vercel.json` — функция `app/main.py` (нативный рантайм Vercel для FastAPI) + `includeFiles` (`data/seed.json`, `app/db/schema.sql`, `app/queries/reports.sql`, `app/static/**`); `.vercelignore` (не отправлять `.venv`, тесты, docs, `data/expim.db`, `*.docx`); `.python-version` = `3.12`;
+  - `app/db.py::get_db_path()`: при `VERCEL` без `EXPIM_DB_PATH` БД открывается в `/tmp/expim.db` (на serverless ФС только для чтения, кроме `/tmp`); добавлен тест `test_db_path_on_vercel_uses_tmp`, итого `32 passed`;
+  - `README.md`: «Быстрый старт» начинается с получения файлов — `git clone https://github.com/CityStas/expim_test.git` / `cd expim_test` (+ вариант со скачиванием ZIP), добавлено замечание про `Set-ExecutionPolicy` и запуск без активации venv; онлайн-ссылкой №1 стал Vercel, резервная — WorkBuddy; добавлен раздел «Деплой на Vercel», ограничение про `/tmp` в «Ограничениях»;
+  - `app/static/index.html`: удалён сторонний скрипт аналитики WorkBuddy (на Vercel он давал 3 ошибки в консоли `ERR_SSL_PROTOCOL_ERROR` к `dem.rumt-zh.com`; для Vercel не нужен);
+  - `.gitignore`: добавлен `.vercel/`.
+- **Найдено и исправлено (ошибка ИИ):** скрипт аналитики WorkBuddy, добавленный на этапе публикации WorkBuddy, на Vercel создавал ошибки загрузки в консоли; удалён из `index.html`.
+- **Проверка на живом URL** <https://expim-analytics-three.vercel.app>: `/` 200, `/app.js` и `/styles.css` 200, `/api/health` 200, `/api/summary` = эталон (690 000 / 400 000 / 129 000 / 161 000 / 23,33% / 280 000); POST продажи → 201 и сводка 820 000 / 460 000 / 154 000 / 206 000 / 25,12% / 220 000; продажа на 99 шт. → 409; `POST /api/reset` → 200 (сид восстановлен); Playwright 1440×900: KPI эталонные, 6 таблиц, консоль — 0 ошибок / 0 предупреждений, горизонтального переполнения нет.
+- **Ограничение Vercel:** SQLite в `/tmp` живёт в пределах инстанса/холодного старта — данные демо могут сбрасываться; для постоянного хранения нужна внешняя БД (зафиксировано в README).
