@@ -157,7 +157,7 @@
 ## 2026-12-17 — публикация прототипа онлайн и GitHub
 
 - **Инструменты:** WorkBuddy; встроенная публикация приложений (sites) — `workbuddy_sites_deploy`; git push в GitHub; `curl` для проверки живого URL.
-- **GitHub:** репозиторий <https://github.com/CityStas/expim_test>, ветка `main` (переименована из `master`), коммиты `0ecf590`, `f2d442e`, `d53d2e9`; remote `origin` настроен, `git push -u origin main` прошёл; `.workbuddy/`, `.wbapp_*.genie` добавлены в `.gitignore` и в репозиторий не попали.
+- **GitHub:** репозиторий <https://github.com/CityStas/expim_test>, ветка `main` (переименована из `master`), коммиты `915f8ad`, `2decb5a`, `2e682a4`; remote `origin` настроен, `git push -u origin main` прошёл; `.workbuddy/`, `.wbapp_*.genie` добавлены в `.gitignore` и в репозиторий не попали.
 - **Онлайн-прототип:** <https://wbapp-b7gikwgg6lc9847on1mulv.apps.workbuddy.host/?sharecode=RZYYM2RJRD> (`http-service`, Python). Проверено: страница 200, `/api/health` 200, `/api/summary` = эталон (690 000 / 400 000 / 129 000 / 161 000 / 23,33% / 280 000), `/api/by-marketplace` = Ozon 540 000 / 141 000, WB 150 000 / 20 000.
 - **Самостоятельные решения (для публикации и простого запуска):**
   - `run.py` — запуск `uvicorn` на порте из `PORT` (по умолчанию 8000) с `host=0.0.0.0`; `startCmd` на хостинге — `python run.py`;
@@ -171,3 +171,9 @@
 
 - **Что сделано:** в `README.md` добавлен блок «Навигация для проверяющего (формат сдачи)» — таблица соответствия пунктов 1–4 ссылкам на файлы (`docs/ARCHITECTURE.md`, `app/db/schema.sql`, `app/`, `tests/`, `docs/ANSWERS.md`, ограничения и план развития); проверено, что все 4 Mermaid-диаграммы в `ARCHITECTURE.md` используют корректный синтаксис (quoted-метки, `erDiagram`, `flowchart`); метаданные GitHub-репозитория обновлены через API: описание, homepage = ссылка на онлайн-прототип, topics (`fastapi`, `sqlite`, `fifo`, `ozon`, `wildberries`, `analytics`, `dashboard`, `python`); проверено, что все ключевые файлы отдаются с GitHub (`raw.githubusercontent.com`, 200).
 - **Ошибки ИИ:** не выявлены (внешняя валидация Mermaid через kroki.io/mermaid.ink недоступна — 403/таймаут, синтаксис проверен вручную).
+
+## 2026-12-17 — файл тестового задания удалён из репозитория
+
+- **Что сделано:** убраны упоминания исходного файла задания из `PLAN.md` (п. 0), `SPEC.md` (введение), `docs/AI_LOG.md` (раздел подготовки); файл исключён из индекса (`git rm --cached`) и добавлен в `.gitignore`; локальная копия на диске оставлена.
+- **История git:** все 7 коммитов переписаны (`git filter-branch --index-filter 'git rm -r --cached --ignore-unmatch "*.docx"' --prune-empty -- --all`), резервные ссылки `refs/original/*` удалены, выполнен `git reflog expire` + `git gc --prune=now`; `git rev-list --objects --all` подтверждает отсутствие файла в истории. Хеши коммитов изменились (`0ecf590`→`915f8ad`, `f2d442e`→`2decb5a`, `d53d2e9`→`2e682a4`, `f8da314`→`b8ea836`, `2d91c89`→`cdf22fa`, `9636104`→`f321055`, `931e09f`→`718fefb`), ссылки в журнале обновлены; выполнен `git push --force origin main`.
+- **Проверка:** файла нет в дереве и истории GitHub (`raw.githubusercontent.com/.../02.%20Тестовое%20задание...docx` → 404), `git ls-files` — 34 файла, рабочее дерево чистое.
