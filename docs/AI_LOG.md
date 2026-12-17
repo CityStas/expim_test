@@ -139,3 +139,17 @@
   - добавлен раздел «Ограничения прототипа» (на него ссылается `SPEC.md` §1/§9) — синхронизирован с `README.md`.
 - **Ошибки ИИ:** не выявлены; факты по ошибкам в 3.4 взяты напрямую из предыдущих записей журнала без домысливания.
 - **Проверка:** `docs/ANSWERS.md` покрывает все 5 пунктов ТЗ (3.1–3.5) и чек-лист `PLAN.md`; ссылки на файлы/таблицы существуют; `pytest -q` не запускался, т.к. код не менялся (документационный этап).
+
+## 2026-12-17 — финальная проверка Задания 3 и сдача проекта
+
+- **Инструменты:** WorkBuddy; сверка `docs/ANSWERS.md` с `app/db/schema.sql`, `app/services/*`, `app/queries/reports.sql`, `docs/ARCHITECTURE.md`; git; финальный прогон `seed` → `pytest` → `uvicorn` + `curl`.
+- **Проверка Задания 3 (найдены и исправлены 2 неточности ИИ в `docs/ANSWERS.md`, §3.1):**
+  - было: «частичные UNIQUE-индексы `(marketplace, external_id)` на `sales`/`returns`/`expenses` и `(external_id)` на `purchases`» — по `schema.sql` индекс `(marketplace, external_id)` есть только у `sales` (`ux_sales_marketplace_external`), у `purchases`/`returns`/`expenses` — `(external_id)`; формулировка исправлена;
+  - было: «FIFO пересчитывается для затронутого товара с минимальной затронутой даты (`recalc_product`)» — `recalc_product` в прототипе пересчитывает товар целиком; исправлено на «целиком, при росте объёмов — с минимальной затронутой даты»;
+  - остальные факты сверены и подтверждены: `raw_events.status` (`new/applied/error`) и индекс `(status, received_at)`, `raw_event_history`, `sync_runs` (`period_from/period_to`, `rows_received/rows_applied`, статусы), `ledger_entries.ref_type='adjustment'`, индексы `sales`/`expenses`/`fifo_consumptions`, ссылка на `ARCHITECTURE.md` §7, `PRAGMA user_version`; README и PLAN обновлены после Задания 3 корректно.
+- **Финал / формат сдачи:**
+  - `.gitignore` дополнен: `.workbuddy-ai/`, временные lock-файлы Office (`~$*`, `.~lock.*`); в индекс не попали `data/expim.db`, `.venv/`, `.pytest_cache/`, lock-файл docx;
+  - создан первый коммит `0ecf590` «EXPIM: прототип управленческой аналитики (Задания 1-3)» — 34 файла (код, тесты, `data/seed.json`, `docs/*`, `README.md`, `PLAN.md`, `SPEC.md`, `AGENTS.md`, `security.md`, исходное ТЗ); рабочее дерево чистое;
+  - `PLAN.md`: отмечены все пункты раздела «Финал. Формат сдачи», статус — проект завершён;
+  - финальный прогон: `python -m app.seed` — 2/4/3/3/9; `pytest -q` — `29 passed, 1 warning in 3.10s`; `uvicorn` :8000 — `/api/health` 200, `/api/summary` = эталон (690 000 / 400 000 / 290 000 / 42.03 / 129 000 / 161 000 / 23.33 / 280 000), период 05–06.12 — 450 000 / 280 000 / 85 000 / 18.89 / остатки 400 000, `/` → 200; сервер остановлен.
+- **Ошибки ИИ:** две неточности в `docs/ANSWERS.md` (см. выше), исправлены до коммита.
