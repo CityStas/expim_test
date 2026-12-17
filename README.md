@@ -7,6 +7,19 @@
 - **Работающий прототип онлайн:** <https://wbapp-b7gikwgg6lc9847on1mulv.apps.workbuddy.host/?sharecode=RZYYM2RJRD>
 - **Исходный код:** <https://github.com/CityStas/expim_test>
 
+### Навигация для проверяющего (формат сдачи)
+
+| Пункт сдачи | Где смотреть |
+|---|---|
+| 1. Работающий прототип | [Онлайн-ссылка](https://wbapp-b7gikwgg6lc9847on1mulv.apps.workbuddy.host/?sharecode=RZYYM2RJRD) · локальный запуск — раздел [«Быстрый старт»](#быстрый-старт-windows-powershell) ниже |
+| 2. Исходный код | [`app/`](app/) — [`main.py`](app/main.py), [`services/`](app/services/) (FIFO, проводки, отчёты), [`queries/reports.sql`](app/queries/reports.sql), [`static/`](app/static/) · [`tests/`](tests/) · [`data/seed.json`](data/seed.json) · [`run.py`](run.py) |
+| 3. Архитектурная схема и структура БД | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — 4 Mermaid-диаграммы (архитектура, ER, поток данных, интеграция Ozon/WB) · [`app/db/schema.sql`](app/db/schema.sql) — DDL 11 таблиц с комментариями |
+| 4. Ответы на Задание 3 | [`docs/ANSWERS.md`](docs/ANSWERS.md) — 3.1–3.5 + «Ограничения прототипа» |
+| Что сделано, ограничения, дальнейшая разработка | разделы [«Ограничения прототипа»](#ограничения-прототипа) и [«Порядок дальнейшей разработки»](#порядок-дальнейшей-разработки) ниже |
+| Как велась работа с ИИ | [`docs/AI_LOG.md`](docs/AI_LOG.md) · [`PLAN.md`](PLAN.md) · [`SPEC.md`](SPEC.md) |
+
+> Диаграммы Mermaid в `docs/ARCHITECTURE.md` отображаются прямо на GitHub; в локальном просмотрщике Markdown нужна поддержка Mermaid (VS Code — расширение Markdown Preview Mermaid Support).
+
 ![Дашборд EXPIM](docs/screenshot.png)
 
 ---
