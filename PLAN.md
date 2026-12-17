@@ -53,7 +53,7 @@
 
 ### 2C. API (7 мин)
 
-- [x] `app/schemas.py` — Pydantic-модели, `extra="forbid"`, валидаторы (qty>0, *_kop>=0, дата, enum).
+- [x] `app/schemas.py` — Pydantic-модели, `extra="forbid"`, валидаторы (qty>0, *\_kop>=0, дата, enum).
 - [x] `app/main.py` — эндпоинты из `SPEC.md` §3: health, purchases (GET/POST), sales (GET/POST/GET{id}), expenses (GET/POST на продажу), summary, by-product, by-marketplace, stock, products, reset (dev).
 - [x] Ошибки: 400 валидация, 404 нет объекта, 409 недостаточно остатка; без трейсбеков в ответе.
 - [x] Раздача статики `app/static` с корня `/`.
@@ -101,7 +101,7 @@
 
 ---
 
-## Финал. Формат сдачи
+## Финал. 
 
 - [x] `README.md` актуален (команды, скриншот/описание UI, ограничения, план развития).
 - [x] Исходный код в репозитории, `.gitignore` настроен, секретов и БД в git нет.

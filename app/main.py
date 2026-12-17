@@ -27,7 +27,7 @@ from app.schemas import (
     SaleCreate,
     validate_date_str,
 )
-from app.seed import reset_database
+from app.seed import ensure_seeded, reset_database
 from app.services import operations, reports
 from app.services.fifo import InsufficientStockError
 from app.services.operations import NotFoundError
@@ -39,8 +39,18 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Гарантировать наличие схемы БД при старте приложения."""
+    """Гарантировать наличие схемы БД при старте и наполнить пустую БД демо-данными.
+
+    Автозагрузка демо-данных отключается переменной окружения EXPIM_AUTO_SEED=0.
+    """
     init_db()
+    if os.environ.get("EXPIM_AUTO_SEED", "1") != "0":
+        con = connect()
+        try:
+            if ensure_seeded(con):
+                logger.info("Пустая БД: демо-данные загружены автоматически")
+        finally:
+            con.close()
     yield
 
 

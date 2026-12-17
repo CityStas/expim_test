@@ -24,6 +24,10 @@ Thumbs.db
 # Локальная память AI-агента
 .workbuddy-ai/
 
+# Служебные файлы публикации WorkBuddy
+.workbuddy/
+.wbapp_*.genie
+
 # Временные lock-файлы Office
 ~$*
 .~lock.*

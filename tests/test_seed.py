@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.seed import reset_database, seed_database, table_counts
+from app.seed import ensure_seeded, reset_database, seed_database, table_counts
 
 
 def _derived_counts(con) -> tuple[int, int]:
@@ -50,3 +50,30 @@ def test_reset_database(empty_con):
         "SELECT SUM(unit_cost_kop * qty) FROM purchases"
     ).fetchone()[0]
     assert stock_value == 80000 + 300000 + 300000  # только партии сида
+
+
+def test_ensure_seeded_only_when_empty(empty_con):
+    """Автосид срабатывает на пустой БД один раз и не трогает заполненную."""
+    assert ensure_seeded(empty_con) is True
+    assert table_counts(empty_con)["sales"] == 3
+
+    empty_con.execute(
+        "INSERT INTO purchases (product_id, purchase_date, qty, unit_cost_kop) "
+        "VALUES (1, '2026-12-08', 5, 100000)"
+    )
+    assert ensure_seeded(empty_con) is False
+    purchases = empty_con.execute("SELECT COUNT(*) FROM purchases").fetchone()[0]
+    assert purchases == 4  # ручная вставка сохранилась
+
+
+def test_startup_autoseeds_empty_db(db_path):
+    """При старте приложения пустая БД наполняется демо-данными (эталон)."""
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    with TestClient(app) as client:
+        summary = client.get("/api/summary").json()
+    assert summary["revenue_kop"] == 690000
+    assert summary["net_profit_kop"] == 161000
+    assert summary["stock_value_kop"] == 280000

@@ -174,6 +174,18 @@ def seed_database(
     return table_counts(con)
 
 
+def ensure_seeded(con: sqlite3.Connection) -> bool:
+    """Загрузить демо-данные, если справочник товаров пуст (первый запуск).
+
+    Возвращает True, если сид был выполнен. Не трогает БД с данными.
+    """
+    row = con.execute("SELECT COUNT(*) AS n FROM products").fetchone()
+    if row["n"] > 0:
+        return False
+    seed_database(con)
+    return True
+
+
 def clear_database(con: sqlite3.Connection) -> None:
     """Удалить все данные из всех таблиц (включая счётчики AUTOINCREMENT)."""
     with transaction(con):

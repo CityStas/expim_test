@@ -4,31 +4,40 @@
 
 Стек: Python 3.12+ (проверено на 3.13), FastAPI, SQLite (stdlib `sqlite3`, raw SQL), статический фронтенд без сборки (HTML + CSS + ES-модули, графики — инлайновый SVG), pytest. Все деньги — целые копейки (`*_kop`), формат `₽` — только в UI.
 
+- **Работающий прототип онлайн:** <https://wbapp-b7gikwgg6lc9847on1mulv.apps.workbuddy.host/?sharecode=RZYYM2RJRD>
+- **Исходный код:** <https://github.com/CityStas/expim_test>
+
 ![Дашборд EXPIM](docs/screenshot.png)
 
 ---
 
 ## Быстрый старт (Windows, PowerShell)
 
-```powershell
-cd F:\Pets\Projects\freel\EXPIM
+Нужен только Python 3.12+ (проверено на 3.13):
 
+```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-
 pip install -r requirements.txt
-python -m app.seed                       # создать data/expim.db и загрузить демо-данные (идемпотентно)
 uvicorn app.main:app --reload --port 8000
 ```
 
 Открыть в браузере: <http://127.0.0.1:8000/>
 
+При первом запуске приложение само создаёт `data/expim.db`, применяет `app/db/schema.sql` и загружает демо-данные из `data/seed.json` (эталон: 6 900 / 4 000 / 1 290 / 1 610 / 23,33% / 2 800 ₽). Отдельный `python -m app.seed` не обязателен — он нужен для явной идемпотентной загрузки сида из консоли; вернуть демо-данные в UI можно кнопкой «Сбросить демо» (или `POST /api/reset`).
+
 Без активации venv — те же шаги через явный путь к интерпретатору:
 
 ```powershell
-.\.venv\Scripts\python.exe -m app.seed
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 .\.venv\Scripts\python.exe -m pytest -q
+```
+
+Запуск через `run.py` (читает порт из `PORT`, слушает `0.0.0.0` — так прототип работает на хостинге):
+
+```powershell
+python run.py                          # http://127.0.0.1:8000
+$env:PORT = "8080"; python run.py      # другой порт
 ```
 
 Если в консоли ломается кириллица: `chcp 65001` и `$env:PYTHONUTF8 = "1"`.
@@ -39,8 +48,8 @@ uvicorn app.main:app --reload --port 8000
 |---|---|---|
 | `EXPIM_DB_PATH` | `data/expim.db` | путь к файлу SQLite (используется тестами для изоляции) |
 | `APP_ENV` | `dev` | при значении, отличном от `dev`, `POST /api/reset` отвечает 403 |
-
-При первом запуске `uvicorn` сам применит `app/db/schema.sql`, если БД ещё нет; `python -m app.seed` нужен, чтобы наполнить её демо-данными.
+| `EXPIM_AUTO_SEED` | `1` | `0` — не загружать демо-данные автоматически при старте на пустой БД |
+| `PORT` | `8000` | порт для `python run.py` |
 
 ---
 
@@ -145,13 +154,13 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/sales `
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
-# 29 passed
+# 31 passed
 ```
 
 - `tests/test_fifo.py` — порядок списания партий, остаток A = 1 × 1 000, откат при нехватке остатка, ретро-поступление пересчитывает слои.
 - `tests/test_reports.py` — эталон итогов, разбивки по товарам и площадкам, фильтр периода 05–06.12, пустой период.
 - `tests/test_api.py` — сквозные сценарии API: добавление продажи → пересчёт сводки и остатков, 409 без изменения состояния, поступление, расход, детализация, фильтры списков, валидация 400 (параметризовано), 404, 403 на сброс при `APP_ENV != dev`.
-- `tests/test_seed.py` — идемпотентность сида, `reset_database`.
+- `tests/test_seed.py` — идемпотентность сида, `reset_database`, автосид только на пустой БД и при старте приложения.
 
 Тесты работают с временной БД через `EXPIM_DB_PATH`, рабочую `data/expim.db` не затрагивают.
 
@@ -165,6 +174,7 @@ SPEC.md                    рабочая спецификация (требов
 PLAN.md                    чек-листы по заданиям и статус
 security.md                чек-лист безопасности под стек проекта
 README.md                  этот файл
+run.py                     запуск с портом из PORT (локально и на хостинге)
 docs/
   ARCHITECTURE.md          Задание 1: схемы, обоснование, интеграция Ozon/WB
   ANSWERS.md               Задание 3: эксплуатация и развитие
