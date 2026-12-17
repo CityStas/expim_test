@@ -1,0 +1,29 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Данные и секреты
+data/expim.db
+data/expim.db-*
+.env
+.env.*
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Артефакты браузерных прогонов
+.playwright-mcp/
+
+# Локальная память AI-агента
+.workbuddy-ai/
+
+# Временные lock-файлы Office
+~$*
+.~lock.*

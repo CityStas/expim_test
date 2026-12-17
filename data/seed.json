@@ -1,0 +1,33 @@
+{
+  "products": [
+    {"sku": "A", "name": "Товар А"},
+    {"sku": "B", "name": "Товар Б"}
+  ],
+  "marketplace_listings": [
+    {"product_sku": "A", "marketplace": "ozon", "external_sku": "OZ-A-001"},
+    {"product_sku": "A", "marketplace": "wb", "external_sku": "WB-A-001"},
+    {"product_sku": "B", "marketplace": "ozon", "external_sku": "OZ-B-001"},
+    {"product_sku": "B", "marketplace": "wb", "external_sku": "WB-B-001"}
+  ],
+  "purchases": [
+    {"external_id": "seed-purchase-1", "product_sku": "A", "purchase_date": "2026-12-01", "qty": 1, "unit_cost_kop": 80000, "doc_no": "SEED-P-01"},
+    {"external_id": "seed-purchase-2", "product_sku": "A", "purchase_date": "2026-12-03", "qty": 3, "unit_cost_kop": 100000, "doc_no": "SEED-P-02"},
+    {"external_id": "seed-purchase-3", "product_sku": "B", "purchase_date": "2026-12-04", "qty": 5, "unit_cost_kop": 60000, "doc_no": "SEED-P-03"}
+  ],
+  "sales": [
+    {"external_id": "seed-sale-1", "product_sku": "A", "marketplace": "ozon", "sale_date": "2026-12-05", "qty": 2, "unit_price_kop": 150000},
+    {"external_id": "seed-sale-2", "product_sku": "A", "marketplace": "wb", "sale_date": "2026-12-06", "qty": 1, "unit_price_kop": 150000},
+    {"external_id": "seed-sale-3", "product_sku": "B", "marketplace": "ozon", "sale_date": "2026-12-07", "qty": 2, "unit_price_kop": 120000}
+  ],
+  "expenses": [
+    {"external_id": "seed-expense-1", "sale_external_id": "seed-sale-1", "kind": "commission", "amount_kop": 30000},
+    {"external_id": "seed-expense-2", "sale_external_id": "seed-sale-1", "kind": "logistics", "amount_kop": 10000},
+    {"external_id": "seed-expense-3", "sale_external_id": "seed-sale-1", "kind": "ads", "amount_kop": 15000},
+    {"external_id": "seed-expense-4", "sale_external_id": "seed-sale-2", "kind": "commission", "amount_kop": 15000},
+    {"external_id": "seed-expense-5", "sale_external_id": "seed-sale-2", "kind": "logistics", "amount_kop": 5000},
+    {"external_id": "seed-expense-6", "sale_external_id": "seed-sale-2", "kind": "ads", "amount_kop": 10000},
+    {"external_id": "seed-expense-7", "sale_external_id": "seed-sale-3", "kind": "commission", "amount_kop": 24000},
+    {"external_id": "seed-expense-8", "sale_external_id": "seed-sale-3", "kind": "logistics", "amount_kop": 12000},
+    {"external_id": "seed-expense-9", "sale_external_id": "seed-sale-3", "kind": "ads", "amount_kop": 8000}
+  ]
+}

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EXPIM — управленческая аналитика</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312161f'/%3E%3Ctext x='16' y='22' font-family='Segoe UI,Arial' font-size='17' font-weight='600' text-anchor='middle' fill='%23ffffff'%3EE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">E</div>
+      <div class="brand-text">
+        <h1>EXPIM</h1>
+        <p>Управленческая аналитика · Ozon и Wildberries</p>
+      </div>
+    </div>
+
+    <div class="period" role="group" aria-label="Фильтр периода">
+      <label class="field-inline">
+        <span>С</span>
+        <input type="date" id="date-from" aria-label="Начало периода">
+      </label>
+      <label class="field-inline">
+        <span>По</span>
+        <input type="date" id="date-to" aria-label="Конец периода">
+      </label>
+      <div class="presets" role="group" aria-label="Пресеты периода">
+        <button type="button" class="btn btn-ghost preset" data-preset="all">Все данные</button>
+        <button type="button" class="btn btn-ghost preset" data-preset="december">Декабрь</button>
+      </div>
+      <button type="button" class="btn btn-ghost" id="reset-btn" title="Пересоздать демо-данные из data/seed.json">Сбросить демо</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div id="global-error" class="global-error" role="alert" hidden></div>
+
+    <section class="kpi-grid" id="kpi-grid" aria-label="Ключевые показатели"></section>
+
+    <section class="charts-grid" aria-label="Графики">
+      <article class="card chart-card chart-card-wide">
+        <div class="card-head">
+          <h2>Прибыль по товарам</h2>
+          <span class="hint">после себестоимости и расходов</span>
+        </div>
+        <div class="chart" id="chart-product-profit"></div>
+      </article>
+      <article class="card chart-card">
+        <div class="card-head">
+          <h2>Структура расходов</h2>
+          <span class="hint" id="chart-expenses-hint"></span>
+        </div>
+        <div class="chart" id="chart-expenses"></div>
+      </article>
+      <article class="card chart-card">
+        <div class="card-head">
+          <h2>Выручка по площадкам</h2>
+          <span class="hint" id="chart-marketplace-hint"></span>
+        </div>
+        <div class="chart" id="chart-marketplace-revenue"></div>
+      </article>
+    </section>
+
+    <section class="tables-grid" aria-label="Показатели по товарам и площадкам">
+      <article class="card">
+        <div class="card-head">
+          <h2>Товары</h2>
+          <span class="hint">Клик по строке — фильтр операций по товару</span>
+        </div>
+        <div class="table-wrap">
+          <table id="products-table" aria-label="Показатели по товарам"></table>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <h2>Площадки</h2>
+          <span class="hint">расходы по видам</span>
+        </div>
+        <div class="table-wrap">
+          <table id="marketplaces-table" aria-label="Показатели по площадкам"></table>
+        </div>
+      </article>
+    </section>
+
+    <section class="card" aria-label="Остатки">
+      <div class="card-head">
+        <h2>Остатки</h2>
+        <span class="hint" id="stock-hint"></span>
+      </div>
+      <div class="stock-grid" id="stock-grid"></div>
+    </section>
+
+    <section class="operations-head" id="operations-head" hidden>
+      <span id="operations-filter-text"></span>
+      <button type="button" class="btn btn-ghost btn-sm" id="clear-product-filter">Сбросить фильтр</button>
+    </section>
+
+    <section class="operations-grid" aria-label="Операции">
+      <article class="card">
+        <div class="card-head">
+          <h2>Продажи</h2>
+          <span class="hint" id="sales-count-hint"></span>
+        </div>
+
+        <form id="sale-form" class="op-form" novalidate>
+          <p class="form-title">Новая продажа</p>
+          <div class="form-row">
+            <label>Товар
+              <select name="product_id" id="sale-product" required></select>
+            </label>
+            <label>Площадка
+              <select name="marketplace">
+                <option value="ozon">Ozon</option>
+                <option value="wb">Wildberries</option>
+              </select>
+            </label>
+            <label>Дата
+              <input type="date" name="sale_date" required>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Количество, шт
+              <input type="number" name="qty" min="1" step="1" value="1" inputmode="numeric" required>
+            </label>
+            <label>Цена за шт, ₽
+              <input type="number" name="unit_price" min="0" step="0.01" placeholder="1 500" inputmode="decimal" required>
+            </label>
+          </div>
+          <fieldset class="expenses-fieldset">
+            <legend>Расходы на продажу, ₽</legend>
+            <div class="form-row form-row-4">
+              <label>Комиссия
+                <input type="number" name="exp_commission" min="0" step="0.01" value="0" inputmode="decimal">
+              </label>
+              <label>Логистика
+                <input type="number" name="exp_logistics" min="0" step="0.01" value="0" inputmode="decimal">
+              </label>
+              <label>Реклама
+                <input type="number" name="exp_ads" min="0" step="0.01" value="0" inputmode="decimal">
+              </label>
+              <label>Прочее
+                <input type="number" name="exp_other" min="0" step="0.01" value="0" inputmode="decimal">
+              </label>
+            </div>
+          </fieldset>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Добавить продажу</button>
+            <p class="form-error" id="sale-form-error" role="alert" hidden></p>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table id="sales-table" aria-label="Продажи"></table>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Поступления</h2>
+          <span class="hint" id="purchases-count-hint"></span>
+        </div>
+
+        <form id="purchase-form" class="op-form" novalidate>
+          <p class="form-title">Новое поступление</p>
+          <div class="form-row">
+            <label>Товар
+              <select name="product_id" id="purchase-product" required></select>
+            </label>
+            <label>Дата
+              <input type="date" name="purchase_date" required>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Количество, шт
+              <input type="number" name="qty" min="1" step="1" value="1" inputmode="numeric" required>
+            </label>
+            <label>Цена закупки за шт, ₽
+              <input type="number" name="unit_cost" min="0" step="0.01" placeholder="1 000" inputmode="decimal" required>
+            </label>
+            <label>Документ
+              <input type="text" name="doc_no" maxlength="128" placeholder="необязательно">
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Добавить поступление</button>
+            <p class="form-error" id="purchase-form-error" role="alert" hidden></p>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table id="purchases-table" aria-label="Поступления"></table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="detail-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <header class="drawer-head">
+      <div>
+        <p class="drawer-eyebrow" id="drawer-eyebrow"></p>
+        <h2 id="drawer-title">Детализация продажи</h2>
+      </div>
+      <button type="button" class="icon-btn" id="drawer-close" aria-label="Закрыть детализацию">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </header>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
